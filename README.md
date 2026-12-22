@@ -63,18 +63,27 @@
 
 ---
 
-## 一键配置 Agent 提示词（直接复制给你的 AI 助手）
+## 一键配置 Agent 提示词（从零下载、安装到配置）
 
-将下方提示词发给 **Codex / Claude Code / Cursor / WorkBuddy / Antigravity**，即可让它自动完成 AIOS-Mail 的本地接入与自检（全程不索要密码或 API Key）：
+即使你**还没有下载或安装** AIOS-Mail，也可以直接把下方提示词发给 **Codex / Claude Code / Cursor / WorkBuddy / Antigravity**，让它替你自动完成下载、环境检查、MCP 接入与自检（全程不索要密码或 API Key）：
 
 ```text
-请帮我将当前机器上的 AIOS-Mail 接入为本地 stdio MCP 服务（不要向我索要或读取任何明文密码、授权码或 API Key）：
-1. 阅读仓库根目录的 AGENT_GUIDE.md 和 agent-mail.json；
-2. 先运行 `python -B cli/agentmail.py mcp-install --host all --dry-run` 预览配置变更；
-3. 按我当前使用的宿主平台执行自动备份、原子合并写入 MCP 配置（不破坏我已有的其他 MCP server）；
-4. 用 `initialize` 与 `tools/list` 完成一次 stdio 握手自检，并确认返回包含 mail_provider_detect、mail_list、mail_read、mail_draft_create、mail_send_draft 等工具；
-5. 最后告诉我已接入的配置文件路径、备份路径与自检结果。记住：所有外发邮件必须先存为草稿并经我确认后才能发送。
+请帮我从零开始在当前电脑下载、安装并配置 AIOS-Mail（本地优先 AI 智能邮箱与 stdio MCP 服务），全程不要向我索要或读取任何明文密码、授权码或 API Key：
+1. 检查与获取代码/安装包：
+   - 先检查本机是否已有 AIOS-Mail 仓库；如未安装，默认克隆到合适目录：`git clone https://github.com/AIOS-Lab/AIOS-Mail.git`（需要 Windows 桌面安装包时，可引导我前往官网蓝奏云高速下载 https://mail.prismos.org/dl/lanzou 提取码 mail，或 GitHub Release https://mail.prismos.org/dl/github 下载安装）。
+2. 检查运行环境：
+   - 进入 AIOS-Mail 仓库目录，确认本机具备 Python 3.12+（以及需要启动本机界面时的 Node.js 22+），并阅读根目录的 AGENT_GUIDE.md 与 agent-mail.json。
+3. 自动配置本地 MCP 服务：
+   - 先运行 `python -B cli/agentmail.py mcp-install --host all --dry-run` 预览变更；
+   - 按我当前使用的宿主平台（Codex / Claude Code / Cursor / WorkBuddy / Antigravity）执行自动备份并原子合并写入 MCP 配置（绝不破坏我已有的其他 MCP server）。
+4. 握手自检：
+   - 对 `python -B mcp/server.py` 执行一次 stdio MCP 握手（initialize 与 tools/list），确认返回包含 mail_provider_detect、mail_list、mail_read、mail_draft_create、mail_send_draft 等工具。
+5. 交付与引导：
+   - 告诉我仓库安装路径、写入的 MCP 配置文件路径、备份路径与自检结果，并提示我打开桌面端（或运行 `python -B core/web_server.py --port 18105` 打开本机鉴权 Web 版）自行完成邮箱与模型配置。
+   - 严格遵守安全边界：所有外发邮件必须先存为草稿并经我手动确认后才能发送。
 ```
+
+> 直接下载 Windows 安装包：[蓝奏云高速下载（提取码：mail）](https://mail.prismos.org/dl/lanzou) · [GitHub Release](https://mail.prismos.org/dl/github)
 
 ---
 
