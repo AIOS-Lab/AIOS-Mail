@@ -1,0 +1,38 @@
+{
+  "account": "",
+  "imap": { "host": "", "port": 993, "tls": "ssl" },
+  "smtp": { "host": "", "port": 465, "tls": "ssl" },
+  "providers": {
+    "aliyun_personal": {
+      "connection_options": { "timeout_sec": 25 },
+      "special_requirements": ["完成网页端第三方客户端安全校验后再连接"]
+    }
+  },
+  "accounts": {
+    "your-account-id": {
+      "provider": {
+        "id": "aliyun_personal",
+        "imap": { "host": "imap.aliyun.com", "port": 993, "tls": "ssl" },
+        "smtp": { "host": "smtp.aliyun.com", "port": 465, "tls": "ssl" },
+        "auth_mode": "auth_code_or_password"
+      }
+    }
+  },
+  "sessions": {},
+  "sync": { "enabled": true, "interval_sec": 60, "prewarm_batch": 8 },
+  "security": {
+    "credential_backend": "os_keyring",
+    "mcp_read_only_default": true,
+    "require_confirm_before_send": true,
+    "max_attachment_bytes": 26214400
+  },
+  "ai": {
+    "enabled": false,
+    "gateway_url": "http://127.0.0.1:11434/v1/chat/completions",
+    "api_key_env": "AGENT_MAIL_LLM_API_KEY",
+    "models": ["qwen2.5:7b"],
+    "auto_translate_english": true,
+    "timeout_sec": 55
+  },
+  "ui": { "theme": "dark", "locale": "zh-CN" }
+}

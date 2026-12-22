@@ -1,0 +1,38 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+target/
+__pycache__/
+*.py[cod]
+.venv/
+
+# Secrets & local runtime state (never commit)
+.env
+.env.local
+config.json
+runtime/state/
+*.db
+*.db-journal
+*.sqlite
+*.log
+*.bak
+
+# Internal ops, process docs, agent context & local admin dashboards (never commit to public repo)
+.internal-docs/
+GLOBAL_MAP.md
+TIMELINE.md
+AGENTS.md
+CLAUDE.md
+.claude/
+docs/
+cloud/
+tests/test_cloud_contract.py
+
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+.gitnexus/
+*.tsbuildinfo
+.wrangler/

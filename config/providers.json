@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-22",
+  "providers": [
+    {
+      "id": "qq",
+      "name": "QQ 邮箱 / Foxmail",
+      "domains": ["qq.com", "foxmail.com", "vip.qq.com"],
+      "imap": { "host": "imap.qq.com", "port": 993, "tls": "ssl" },
+      "smtp": { "host": "smtp.qq.com", "port": 465, "tls": "ssl", "alt_port": 587 },
+      "auth_mode": "auth_code",
+      "web_login_url": "https://mail.qq.com/",
+      "auth_guide_path": "网页版 QQ 邮箱 → 设置 → 账号与安全 → 开启 IMAP/SMTP 服务 → 生成 16 位授权码",
+      "notes": "授权码 ≠ QQ 登录密码；同一授权码同时用于 IMAP 与 SMTP。"
+    },
+    {
+      "id": "163",
+      "name": "网易 163 邮箱",
+      "domains": ["163.com", "vip.163.com"],
+      "imap": { "host": "imap.163.com", "port": 993, "tls": "ssl" },
+      "smtp": { "host": "smtp.163.com", "port": 465, "tls": "ssl", "alt_port": 587 },
+      "auth_mode": "auth_code",
+      "web_login_url": "https://mail.163.com/",
+      "auth_guide_path": "网页版设置 → POP3/SMTP/IMAP → 开启 IMAP/SMTP → 新增客户端授权密码",
+      "notes": "如出现 IMAP SELECT 报 Unsafe Login，需在设置或客户端标识中附带 IMAP ID 信息。"
+    },
+    {
+      "id": "126",
+      "name": "网易 126 / yeah.net 邮箱",
+      "domains": ["126.com", "yeah.net", "vip.126.com"],
+      "imap": { "host": "imap.126.com", "port": 993, "tls": "ssl" },
+      "smtp": { "host": "smtp.126.com", "port": 465, "tls": "ssl", "alt_port": 587 },
+      "auth_mode": "auth_code",
+      "web_login_url": "https://mail.126.com/",
+      "auth_guide_path": "网页版设置 → POP3/SMTP/IMAP → 开启 IMAP/SMTP → 新增客户端授权密码",
+      "notes": "与 163 相同，需使用客户端授权密码而非登录密码。"
+    },
+    {
+      "id": "aliyun_personal",
+      "name": "阿里云个人邮箱",
+      "domains": ["aliyun.com", "vip.aliyun.com"],
+      "imap": { "host": "imap.aliyun.com", "port": 993, "tls": "ssl" },
+      "smtp": { "host": "smtp.aliyun.com", "port": 465, "tls": "ssl", "alt_port": 587 },
+      "auth_mode": "auth_code_or_password",
+      "web_login_url": "https://mail.aliyun.com/",
+      "auth_guide_path": "网页版阿里邮箱 → 设置 → 账户与安全 → 账户安全/三方客户端安全密码（若开启代收/安全校验需单独确认）",
+      "notes": "常见坑：SMTP 526 authentication failure 通常意味着需开启第三方客户端密码或通过网页安全校验；部分新账户需先在网页端确认协议开关。"
+    },
+    {
+      "id": "aliyun_qiye",
+      "name": "阿里企业邮箱",
+      "domains": [],
+      "imap": { "host": "imap.qiye.aliyun.com", "port": 993, "tls": "ssl" },
+      "smtp": { "host": "smtp.qiye.aliyun.com", "port": 465, "tls": "ssl", "alt_port": 587 },
+      "auth_mode": "auth_code",
+      "web_login_url": "https://qiye.aliyun.com/",
+      "auth_guide_path": "网页版阿里企业邮 → 设置 → 账户与安全 → 第三方客户端安全密码",
+      "notes": "若管理员禁用三方客户端密码，需联系企业邮管理员开启。"
+    },
+    {
+      "id": "qq_exmail",
+      "name": "腾讯企业邮箱 / 企微邮箱",
+      "domains": [],
+      "imap": { "host": "imap.exmail.qq.com", "port": 993, "tls": "ssl" },
+      "smtp": { "host": "smtp.exmail.qq.com", "port": 465, "tls": "ssl", "alt_port": 587 },
+      "auth_mode": "auth_code",
+      "web_login_url": "https://exmail.qq.com/",
+      "auth_guide_path": "网页版企业邮 → 设置 → 邮箱绑定 / 客户端专用密码 → 生成新密码",
+      "notes": "需使用客户端专用密码。"
+    },
+    {
+      "id": "163_qiye",
+      "name": "网易企业邮箱",
+      "domains": [],
+      "imap": { "host": "imaphz.qiye.163.com", "port": 993, "tls": "ssl" },
+      "smtp": { "host": "smtphz.qiye.163.com", "port": 465, "tls": "ssl", "alt_port": 587 },
+      "auth_mode": "auth_code",
+      "web_login_url": "https://qiye.163.com/",
+      "auth_guide_path": "网页版企业邮 → 设置 → 客户端设置 → 开启客户端授权密码",
+      "notes": "海外区域企业邮可能使用 imapus/smtpus 主机，失败时自动探测。"
+    },
+    {
+      "id": "gmail",
+      "name": "Gmail / Google Workspace",
+      "domains": ["gmail.com", "googlemail.com"],
+      "imap": { "host": "imap.gmail.com", "port": 993, "tls": "ssl" },
+      "smtp": { "host": "smtp.gmail.com", "port": 587, "tls": "starttls", "alt_port": 465 },
+      "auth_mode": "oauth2_or_app_password",
+      "web_login_url": "https://myaccount.google.com/apppasswords",
+      "auth_guide_path": "Google 账号 → 安全性 → 开启两步验证 → 生成 16 位应用专用密码（推荐后续升级 OAuth2 一键登录）",
+      "notes": "国内网络环境需确认代理可连通 imap.gmail.com:993。"
+    },
+    {
+      "id": "outlook",
+      "name": "Outlook / Hotmail / Microsoft 365",
+      "domains": ["outlook.com", "hotmail.com", "live.com", "msn.com"],
+      "imap": { "host": "outlook.office365.com", "port": 993, "tls": "ssl" },
+      "smtp": { "host": "smtp-mail.outlook.com", "port": 587, "tls": "starttls" },
+      "auth_mode": "oauth2_required",
+      "web_login_url": "https://outlook.live.com/",
+      "auth_guide_path": "微软已全面停用基本密码/SMTP 密码登录，请使用 OAuth2 浏览器一键授权（XOAUTH2）",
+      "notes": "Basic Auth 已逐步下线，MVP 阶段明确提示并优先走 OAuth2 通道。"
+    },
+    {
+      "id": "icloud",
+      "name": "iCloud Mail",
+      "domains": ["icloud.com", "me.com", "mac.com"],
+      "imap": { "host": "imap.mail.me.com", "port": 993, "tls": "ssl" },
+      "smtp": { "host": "smtp.mail.me.com", "port": 587, "tls": "starttls" },
+      "auth_mode": "app_password",
+      "web_login_url": "https://account.apple.com/",
+      "auth_guide_path": "Apple 账户中心 → 登录与安全 → App 专用密码 → 生成并填入",
+      "notes": "不支持 OAuth2 XOAUTH2，必须使用 App 专用密码。"
+    },
+    {
+      "id": "yahoo",
+      "name": "Yahoo Mail",
+      "domains": ["yahoo.com", "yahoo.co.jp"],
+      "imap": { "host": "imap.mail.yahoo.com", "port": 993, "tls": "ssl" },
+      "smtp": { "host": "smtp.mail.yahoo.com", "port": 465, "tls": "ssl", "alt_port": 587 },
+      "auth_mode": "app_password",
+      "web_login_url": "https://login.yahoo.com/myaccount/security/",
+      "auth_guide_path": "Yahoo 账户安全 → 生成应用密码",
+      "notes": "开启两步验证后需使用应用密码。"
+    }
+  ],
+  "error_diagnostics": [
+    { "pattern": "535|authentication failed|Invalid login", "hint": "极可能填的是网页登录密码而非授权码/应用专用密码；请打开对应邮箱设置页生成授权码后重试。" },
+    { "pattern": "526|authentication failure", "hint": "常见于阿里邮箱：请检查是否已开启第三方客户端安全密码，或在网页端完成安全验证。" },
+    { "pattern": "Unsafe Login|IMAP.*disabled|SELECT.*failed", "hint": "服务商拒绝不安全登录或未开启 IMAP 开关；请在网页设置中开启 IMAP/SMTP 服务，并附带标准 IMAP ID。" },
+    { "pattern": "XOAUTH2|Basic.*disabled|modern auth", "hint": "该邮箱（常见于 Outlook/M365）已禁用普通密码登录，必须改用 OAuth2 浏览器一键授权。" },
+    { "pattern": "timed out|Connection refused|10060|10061", "hint": "连接超时：请检查端口（993 SSL / 465 SSL / 587 STARTTLS）及本机代理网络设置。" }
+  ]
+}

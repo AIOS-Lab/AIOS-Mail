@@ -1,0 +1,25 @@
+services:
+  agent-mail-mcp:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: agent-mail-mcp
+    stdin_open: true
+    tty: false
+    environment:
+      - AGENT_MAIL_HOME=/data
+      - AGENT_MAIL_ACCOUNT=${AGENT_MAIL_ACCOUNT:-}
+      - AGENT_MAIL_IMAP_HOST=${AGENT_MAIL_IMAP_HOST:-}
+      - AGENT_MAIL_IMAP_PORT=${AGENT_MAIL_IMAP_PORT:-993}
+      - AGENT_MAIL_SMTP_HOST=${AGENT_MAIL_SMTP_HOST:-}
+      - AGENT_MAIL_SMTP_PORT=${AGENT_MAIL_SMTP_PORT:-465}
+      - AGENT_MAIL_LLM_URL=${AGENT_MAIL_LLM_URL:-}
+      - AGENT_MAIL_LLM_MODEL=${AGENT_MAIL_LLM_MODEL:-}
+      - AGENT_MAIL_LLM_API_KEY=${AGENT_MAIL_LLM_API_KEY:-}
+    volumes:
+      - agent-mail-data:/data
+      # 仅挂载你允许 Agent 作为邮件附件读取的只读目录：
+      # - /path/to/attachments:/attachments:ro
+
+volumes:
+  agent-mail-data:

@@ -1,0 +1,10 @@
+{
+  "name": "agent-mail-engine",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Agent Mail IMAP and SMTP transport",
+  "dependencies": {
+    "imapflow": "2.15.0",
+    "nodemailer": "10.6.7"
+  }
+}
