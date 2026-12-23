@@ -22,6 +22,7 @@ import os
 import re
 import shutil
 import tempfile
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
@@ -31,6 +32,10 @@ except ImportError:  # pragma: no cover
     tomllib = None  # type: ignore[assignment]
 
 SERVER_KEY = "aios-mail"
+
+_TARGET_ALIASES: Dict[str, str] = {
+    "claude": "claude_code",
+}
 
 _TARGETS: Dict[str, Dict[str, str]] = {
     "codex": {
@@ -71,8 +76,14 @@ def list_targets() -> List[Dict[str, str]]:
     return [dict(item) for item in _TARGETS.values()]
 
 
+def normalize_target(target: str) -> str:
+    key = (target or "").strip().lower()
+    return _TARGET_ALIASES.get(key, key)
+
+
 def _get_target(target: str) -> Dict[str, str]:
-    info = _TARGETS.get(target)
+    normalized = normalize_target(target)
+    info = _TARGETS.get(normalized)
     if info is None:
         supported = ", ".join(sorted(_TARGETS))
         raise ValueError(f"不支持的目标平台：{target}（可选：{supported}）")
@@ -188,22 +199,50 @@ def _merge_toml(
     return section
 
 
+def _make_backup_path(path: Path) -> Path:
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    candidate = path.with_name(f"{path.name}.{stamp}.bak")
+    idx = 1
+    while candidate.exists():
+        candidate = path.with_name(f"{path.name}.{stamp}.{idx}.bak")
+        idx += 1
+    return candidate
+
+
 def install_mcp_config(
     target: str,
     command: str,
     args: Sequence[str],
     config_path: Optional[str | os.PathLike[str]] = None,
     env: Optional[Dict[str, str]] = None,
+    *,
+    dry_run: bool = False,
+    require_existing_dir: bool = False,
 ) -> Dict[str, Any]:
     """将 AIOS-Mail stdio MCP 配置幂等写入目标助手配置文件。
 
-    返回值包含 ``target``、``format``、``config_path``、``backup_path``、``server_key``。
+    返回值包含 ``target``、``label``、``format``、``config_path``、``backup_path``、``server_key``。
+    当 ``dry_run=True`` 时仅做只读预览，绝不创建目录、备份或修改任何文件。
     """
     info = _get_target(target)
+    canonical_target = info["name"]
     fmt = info["format"]
     path = _resolve_path(info, config_path)
+    parent_exists = path.parent.exists()
     existed = path.exists()
-    backup_path: Optional[Path] = None
+
+    if require_existing_dir and not parent_exists:
+        return {
+            "target": canonical_target,
+            "label": info["label"],
+            "format": fmt,
+            "config_path": str(path),
+            "backup_path": None,
+            "server_key": SERVER_KEY,
+            "dry_run": dry_run,
+            "skipped": True,
+            "reason": "host_config_dir_not_found",
+        }
 
     existing_text = path.read_text(encoding="utf-8") if existed else ""
     if fmt == "json":
@@ -211,8 +250,24 @@ def install_mcp_config(
     else:
         new_text = _merge_toml(existing_text, command, args, env)
 
+    if dry_run:
+        return {
+            "target": canonical_target,
+            "label": info["label"],
+            "format": fmt,
+            "config_path": str(path),
+            "backup_path": None,
+            "server_key": SERVER_KEY,
+            "dry_run": True,
+            "existed": existed,
+            "parent_exists": parent_exists,
+            "changed": new_text != existing_text,
+            "skipped": False,
+        }
+
+    backup_path: Optional[Path] = None
     if existed:
-        backup_path = path.with_name(path.name + ".bak")
+        backup_path = _make_backup_path(path)
         shutil.copy2(path, backup_path)
 
     _atomic_write_text(path, new_text)
@@ -227,9 +282,12 @@ def install_mcp_config(
         raise
 
     return {
-        "target": target,
+        "target": canonical_target,
+        "label": info["label"],
         "format": fmt,
         "config_path": str(path),
         "backup_path": str(backup_path) if backup_path is not None else None,
         "server_key": SERVER_KEY,
+        "dry_run": False,
+        "skipped": False,
     }

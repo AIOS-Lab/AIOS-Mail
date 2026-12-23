@@ -12,20 +12,22 @@
 
 ## MCP 接入
 
-Cursor 和 Antigravity 可以使用以下命令写入配置。程序会先备份已有配置，再合并 `agent-mail` 项。
+全部 5 大主流平台（`codex`、`claude_code`、`cursor`、`workbuddy`、`antigravity`）统一通过 CLI 写入配置（底层调用 `core/mcp_installer.py`）：
+
+1. **只配置用户当前使用的这 1 个平台**（除非用户主动要求配置其他平台），不要未经许可改动用户电脑上其他 AI 工具的配置文件。
+2. **先只读预览**（`--dry-run` 不会创建备份、也不会修改任何文件）：
 
 ```bash
-python -B cli/agentmail.py mcp-install --host all
+python -B cli/agentmail.py mcp-install --host <你的平台> --dry-run
 ```
 
-Codex 和 Claude Code 使用各自官方 CLI 写入配置。
+3. **向用户确认后再正式写入**（写入时自动生成带时间戳的原文件备份、使用临时文件原子替换、写后校验 JSON/TOML 合法性并在失败时自动回滚，保留原有其他 MCP 服务不变）：
 
 ```bash
-codex mcp add agent-mail -- python -B <repo>/mcp/server.py
-claude mcp add agent-mail -- python -B <repo>/mcp/server.py
+python -B cli/agentmail.py mcp-install --host <你的平台>
 ```
 
-正式接入由本地程序完成配置备份、原子合并、幂等写入和 `tools/list` 自检。
+> 可选平台值：`codex`、`claude_code`（兼容别名 `claude`）、`cursor`、`workbuddy`、`antigravity`（服务键名统一为 `aios-mail`）。
 
 ## 草稿和附件安全规则
 

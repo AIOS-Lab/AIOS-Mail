@@ -6,7 +6,6 @@ import argparse
 import hashlib
 import json
 import os
-import shutil
 import sqlite3
 import sys
 import time
@@ -14,6 +13,10 @@ import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from core import mcp_installer
 CONFIG_DIR = Path(os.environ.get("AGENT_MAIL_HOME", ROOT / "runtime"))
 STATE_DIR = CONFIG_DIR / "state"
 DRAFT_DB = STATE_DIR / "drafts.db"
@@ -94,33 +97,29 @@ def cmd_draft_list(_: argparse.Namespace) -> None:
 
 
 def cmd_mcp_install(args: argparse.Namespace) -> None:
-    entry = {
-        "command": sys.executable,
-        "args": ["-B", str(ROOT / "mcp" / "server.py")],
-    }
-    home = Path.home()
-    targets = {
-        "cursor": home / ".cursor" / "mcp.json",
-        "antigravity": home / ".gemini" / "antigravity" / "mcp_config.json",
-    }
-    chosen = list(targets.keys()) if args.host == "all" else [args.host]
+    command = sys.executable
+    server_args = ["-B", str(ROOT / "mcp" / "server.py")]
+    all_targets = [item["name"] for item in mcp_installer.list_targets()]
+    is_all = args.host == "all"
+    chosen = all_targets if is_all else [mcp_installer.normalize_target(args.host)]
+
     results = []
     for host in chosen:
-        if host not in targets:
-            results.append({"host": host, "ok": False, "hint": f"请使用官方 CLI: {host} mcp add agent-mail -- {entry['command']} -B {entry['args'][1]}"})
-            continue
-        cfg_path = targets[host]
-        if not cfg_path.parent.exists():
-            results.append({"host": host, "ok": False, "reason": "host_config_dir_not_found"})
-            continue
-        data = json.loads(cfg_path.read_text(encoding="utf-8")) if cfg_path.exists() else {}
-        if cfg_path.exists():
-            shutil.copy2(cfg_path, cfg_path.with_suffix(cfg_path.suffix + ".bak"))
-        data.setdefault("mcpServers", {})["agent-mail"] = entry
-        if not args.dry_run:
-            cfg_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-        results.append({"host": host, "ok": True, "path": str(cfg_path), "dry_run": args.dry_run})
-    print(json.dumps({"ok": True, "results": results}, ensure_ascii=False, indent=2))
+        try:
+            res = mcp_installer.install_mcp_config(
+                host,
+                command,
+                server_args,
+                config_path=args.config_path if not is_all else None,
+                dry_run=args.dry_run,
+                require_existing_dir=is_all,
+            )
+            results.append({"host": res["target"], "ok": True, **res})
+        except Exception as exc:
+            results.append({"host": host, "ok": False, "error": str(exc), "dry_run": args.dry_run})
+
+    overall_ok = all(item.get("ok") for item in results)
+    print(json.dumps({"ok": overall_ok, "results": results}, ensure_ascii=False, indent=2))
 
 
 def main() -> None:
@@ -150,9 +149,15 @@ def main() -> None:
     p_dl = sub.add_parser("draft-list", help="列出本地草稿箱")
     p_dl.set_defaults(func=cmd_draft_list)
 
-    p_mi = sub.add_parser("mcp-install", help="自动将 AgentMail MCP 合并写入本机宿主配置（先备份）")
-    p_mi.add_argument("--host", default="all", choices=["all", "cursor", "antigravity", "codex", "claude"])
-    p_mi.add_argument("--dry-run", action="store_true")
+    p_mi = sub.add_parser("mcp-install", help="安全合并写入 AIOS-Mail MCP 配置（自动时间戳备份、临时文件原子替换、写后校验与回滚）")
+    p_mi.add_argument(
+        "--host",
+        default="all",
+        choices=["all", "codex", "claude_code", "claude", "cursor", "workbuddy", "antigravity"],
+        help="推荐明确指定当前使用的单个宿主；传 all 时仅处理本机已存在配置目录的宿主",
+    )
+    p_mi.add_argument("--config-path", default=None, help="可选：自定义配置文件路径（仅单宿主时生效）")
+    p_mi.add_argument("--dry-run", action="store_true", help="仅只读预览，不创建备份、不修改任何文件")
     p_mi.set_defaults(func=cmd_mcp_install)
 
     args = parser.parse_args()

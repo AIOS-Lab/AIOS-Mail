@@ -2,20 +2,26 @@
   "schemaVersion": 1,
   "name": "AIOS-Mail",
   "vendor": "AIOS Lab",
-  "homepage": "https://prismos.org/",
+  "homepage": "https://mail.prismos.org/",
   "repository": "https://github.com/AIOS-Lab/AIOS-Mail",
   "contact": "Admin@prismos.org",
   "transport": "stdio",
   "mcpServers": {
-    "agent-mail": {
+    "aios-mail": {
       "command": "python",
       "args": ["-B", "mcp/server.py"]
     }
   },
-  "modes": ["desktop", "mcp-stdio", "cli", "docker-headless"],
+  "modes": ["desktop", "web-loopback", "mcp-stdio", "cli", "docker-headless"],
   "tools": [
     "mail_provider_detect",
+    "mail_status",
+    "mail_list",
+    "mail_read",
+    "mail_mark_read",
     "mail_draft_create",
-    "mail_draft_list"
+    "mail_draft_list",
+    "mail_send_draft",
+    "mail_task_status"
   ]
 }
